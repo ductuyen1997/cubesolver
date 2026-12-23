@@ -2,6 +2,8 @@
 
 A dependency-free web app that solves any legal 3×3 Rubik's Cube position, usually in about 20 moves.
 
+Live: <https://cuberesolver.online>
+
 ## Run
 
 Open `index.html` in a browser. No build step is needed.
