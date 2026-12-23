@@ -31,7 +31,7 @@ Then open <http://localhost:8000>. Photo and video upload also work straight fro
 
 **The solver person:** a cartoon person sits behind the cube and turns it. Their hands flick with every move,
 a speech bubble shows the move, they think while the solver searches and cheer when the cube is solved or a pattern
-is finished. Use "Hide the solver" under the cube to switch them off (the choice is remembered).
+is finished. They are hidden at first: use "Show the solver" under the cube to switch them on (the choice is remembered).
 
 Keyboard: `U R F D L B` turn faces clockwise, `Shift`+key turns counter-clockwise, `Space` plays or pauses.
 

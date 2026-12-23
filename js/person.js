@@ -72,7 +72,7 @@
 
   const FRONT = `
 <svg class="person-svg" viewBox="0 0 400 500" aria-hidden="true">
-  <g class="p-all">${hand('pHandL')}${hand('pHandR')}</g>
+  <g class="p-all"><g class="p-hold" id="pHoldL">${hand('pHandL')}</g><g class="p-hold" id="pHoldR">${hand('pHandR')}</g></g>
   <g class="p-sparkles">
     <text x="112" y="40">✦</text><text x="282" y="30">✦</text>
     <text x="60" y="150">✦</text><text x="330" y="140">✦</text><text x="96" y="90">✦</text>
@@ -93,7 +93,11 @@
   const FACES = 'URFDLB';
   const MOVE_SUFFIX = ['', '2', "'"];
 
-  let back, front, bubble, hands, scene, visible = true;
+  // Where each palm grips the cube in the drawing (viewBox x), and the drawing's height.
+  const GRIP_L = 98, GRIP_R = 302, VIEW_H = 500, PERSPECTIVE = 1000;
+
+  let back, front, bubble, hands, holds, arms, scene, visible = true;
+  let camera = null;
   let bubbleTimer = 0, moodTimer = 0;
 
   function init(sceneEl) {
@@ -109,15 +113,48 @@
     scene.appendChild(front);
     bubble = front.querySelector('.p-bubble');
     hands = { L: front.querySelector('#pHandL'), R: front.querySelector('#pHandR') };
+    arms = back.querySelectorAll('.p-arm');
+    holds = { L: front.querySelector('#pHoldL'), R: front.querySelector('#pHoldR') };
+    window.addEventListener('resize', () => camera && hold(...camera));
     let saved = null;
     try { saved = localStorage.getItem('rubik.person'); } catch (e) { /* storage unavailable */ }
-    setVisible(saved !== 'off');
+    setVisible(saved === 'on');
   }
 
   function setVisible(on) {
     visible = on;
     scene.classList.toggle('with-person', on);
     try { localStorage.setItem('rubik.person', on ? 'on' : 'off'); } catch (e) { /* ignore */ }
+    if (on && camera) hold(...camera);
+  }
+
+  /**
+   * Slide the hands so they stay on the left and right edges of the cube as it
+   * is viewed: `rotX`/`rotY` are the camera angles in degrees, `half` is half
+   * the cube's width in px.
+   */
+  function hold(rotX, rotY, half) {
+    camera = [rotX, rotY, half];
+    if (!visible || !holds) return;
+    const scale = front.clientHeight / VIEW_H;
+    if (!scale) return;
+    const a = rotX * Math.PI / 180, b = rotY * Math.PI / 180;
+    let minX = Infinity, maxX = -Infinity;
+    for (const x of [-half, half]) for (const y of [-half, half]) for (const z of [-half, half]) {
+      // CSS rotateX(a) rotateY(b): rotate about Y first, then about X.
+      const x1 = x * Math.cos(b) + z * Math.sin(b);
+      const z1 = -x * Math.sin(b) + z * Math.cos(b);
+      const z2 = y * Math.sin(a) + z1 * Math.cos(a);
+      const px = x1 * PERSPECTIVE / (PERSPECTIVE - z2);
+      minX = Math.min(minX, px);
+      maxX = Math.max(maxX, px);
+    }
+    const dl = 200 + minX / scale - GRIP_L, dr = 200 + maxX / scale - GRIP_R;
+    holds.L.style.transform = `translateX(${dl}px)`;
+    holds.R.style.transform = `translateX(${dr}px)`;
+    // Bend the arms so they still end at the wrists.
+    arms[0].setAttribute('d', `M136,160 C${92 + dl / 2},186 ${70 + dl},240 ${78 + dl},292`);
+    arms[1].setAttribute('d', `M264,160 C${308 + dr / 2},186 ${330 + dr},240 ${322 + dr},292`);
   }
 
   function setMood(mood, ms) {
@@ -178,6 +215,6 @@
     say(text, 2200);
   }
 
-  const api = { init, move, think, cheer, react, say, setVisible, isVisible: () => visible };
+  const api = { init, hold, move, think, cheer, react, say, setVisible, isVisible: () => visible };
   root.RubikPerson = api;
 })(typeof self !== 'undefined' ? self : this);

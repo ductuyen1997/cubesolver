@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ductuyen1997.github.io/cubesolver/sitemap.xml

@@ -169,6 +169,7 @@
   let rotX = -28, rotY = -38;
   function applyCamera() {
     cubeEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    Person.hold(rotX, rotY, unit * 1.5);
   }
 
   function setupDrag() {
